@@ -1,0 +1,8 @@
+@import 'primeicons/primeicons.css';
+
+body {
+  margin: 0;
+  background: var(--p-surface-100);
+  font-family: var(--p-font-family, system-ui, sans-serif);
+  color: var(--p-text-color);
+}

@@ -1,0 +1,142 @@
+<p-toast position="top-right" />
+<p-confirmdialog />
+
+<main class="page">
+  <header class="page-header">
+    <h1><i class="pi pi-envelope"></i> Job Mail Sender</h1>
+    <p>Send your application and resume to one or many recruiters.</p>
+  </header>
+
+  <p-card class="block">
+    <div class="info-grid">
+      @if (info(); as i) {
+        <div><span class="label">From</span><strong>{{ i.from }}</strong></div>
+        <div><span class="label">Subject</span><strong>{{ i.subject }}</strong></div>
+        <div>
+          <span class="label">Resume</span>
+          <strong>{{ i.resumeFile }}</strong>
+          @if (i.resumeFound) {
+            <p-tag severity="success" value="found" />
+          } @else {
+            <p-tag severity="danger" value="missing" />
+          }
+        </div>
+      } @else if (infoError(); as e) {
+        <p-message severity="error" class="full">
+          {{ e }}
+          <p-button label="Retry" size="small" severity="secondary" [text]="true" (onClick)="loadInfo()" />
+        </p-message>
+      } @else {
+        <span class="label">Loading settings...</span>
+      }
+    </div>
+  </p-card>
+
+  <p-card header="Recruiters" class="block">
+    <div class="toolbar">
+      <p-button label="Add recruiter" icon="pi pi-plus" severity="secondary" (onClick)="addRow()"
+                [disabled]="sending() || rowCount() >= maxRecipients()" />
+      <p-button label="Paste multiple" icon="pi pi-clipboard" severity="secondary" [outlined]="true"
+                (onClick)="openBulk()" [disabled]="sending()" />
+      <p-button label="Clear all" icon="pi pi-trash" severity="danger" [text]="true"
+                (onClick)="clearAll()" [disabled]="sending()" />
+      <span class="spacer"></span>
+      <span class="count">{{ rowCount() }} / {{ maxRecipients() }}</span>
+    </div>
+
+    <div class="rows">
+      <div class="row row-head">
+        <span>#</span><span>Recruiter name</span><span>Company</span><span>Email *</span><span></span>
+      </div>
+      @for (row of rows.controls; track row; let idx = $index) {
+        <div class="row" [formGroup]="row">
+          <span class="idx">{{ idx + 1 }}</span>
+          <div class="field">
+            <input pInputText type="text" formControlName="name" placeholder="e.g. Ashish" fluid
+                   [class.ng-invalid]="errorOf(row, 'name')" />
+            @if (errorOf(row, 'name'); as err) { <small class="err">{{ err }}</small> }
+          </div>
+          <div class="field">
+            <input pInputText type="text" formControlName="company" placeholder="e.g. TCS" fluid
+                   [class.ng-invalid]="errorOf(row, 'company')" />
+            @if (errorOf(row, 'company'); as err) { <small class="err">{{ err }}</small> }
+          </div>
+          <div class="field">
+            <input pInputText type="email" formControlName="email" placeholder="name@company.com" fluid
+                   (input)="revalidate()" [class.ng-invalid]="errorOf(row, 'email')" />
+            @if (errorOf(row, 'email'); as err) { <small class="err">{{ err }}</small> }
+          </div>
+          <p-button icon="pi pi-times" severity="danger" [text]="true" [rounded]="true"
+                    pTooltip="Remove row" (onClick)="removeRow(idx)" [disabled]="sending()" />
+        </div>
+      }
+    </div>
+
+    @if (errorBanner(); as banner) {
+      <p-message severity="error" class="banner">{{ banner }}</p-message>
+    }
+
+    <div class="actions">
+      <label class="dry">
+        <p-toggleswitch [formControl]="dryRun" />
+        <span>Dry run (preview only, nothing is sent)</span>
+      </label>
+      <p-button [label]="dryRun.value ? 'Preview' : 'Send'" [icon]="dryRun.value ? 'pi pi-eye' : 'pi pi-send'"
+                [loading]="sending()" (onClick)="send()" />
+    </div>
+    @if (sending()) {
+      <small class="hint">Sending... this can take a while (there is a pause between emails and failed ones are retried). Keep this page open.</small>
+    }
+  </p-card>
+
+  @if (result(); as res) {
+    <p-card header="Results" class="block">
+      <div class="summary">
+        <p-tag severity="secondary" [value]="'Total ' + res.total" />
+        @if (res.dryRun) {
+          <p-tag severity="info" [value]="'Previewed ' + res.previewed" />
+        } @else {
+          <p-tag severity="success" [value]="'Sent ' + res.sent" />
+          <p-tag severity="danger" [value]="'Failed ' + res.failed" />
+        }
+        <p-tag severity="warn" [value]="'Skipped ' + res.skipped" />
+        <span class="spacer"></span>
+        @if (!res.dryRun) {
+          <p-button label="Remove sent rows" icon="pi pi-filter-slash" size="small" severity="secondary"
+                    [outlined]="true" (onClick)="removeSent()" />
+        }
+      </div>
+      @if (res.aborted) {
+        <p-message severity="error" class="banner">
+          The run was aborted (for example the SMTP login was rejected). Fix the problem and send again; emails already sent are not repeated.
+        </p-message>
+      }
+      <p-table [value]="res.results" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '30rem' }">
+        <ng-template #header>
+          <tr><th>Email</th><th style="width: 9rem">Status</th><th>Details</th></tr>
+        </ng-template>
+        <ng-template #body let-r>
+          <tr>
+            <td>{{ r.email }}</td>
+            <td><p-tag [severity]="severity(r.status)" [value]="label(r.status)" /></td>
+            <td>{{ r.message }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  }
+</main>
+
+<p-dialog header="Paste multiple recruiters" [visible]="bulkVisible()" (visibleChange)="bulkVisible.set($event)"
+          [modal]="true" [style]="{ width: '40rem', maxWidth: '95vw' }">
+  <p class="hint">One recruiter per line: <code>Name, Company, email@example.com</code> (or just the email). Comma, semicolon or tab separated - you can paste straight from Excel.</p>
+  <textarea pTextarea [(ngModel)]="bulkText" rows="10" fluid
+            placeholder="Ashish, TCS, ashish@tcs.com&#10;Priya, Infosys, priya@infosys.com"></textarea>
+  @if (bulkNote(); as note) {
+    <p-message severity="warn" class="banner">{{ note }}</p-message>
+  }
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [text]="true" (onClick)="bulkVisible.set(false)" />
+    <p-button label="Add to list" icon="pi pi-plus" (onClick)="importBulk()" />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,26 @@
+FAILED | gokulrsa5@gmail.com | UnknownHostException: smtp.gmail.com
+SUCCESS | rameshsundaram456@gmail.com
+SUCCESS | gokulrsa5@gmail.com
+SKIPPED | rameshsundaram456@gmail.com | already sent
+SUCCESS | gokulrsa5@gmail.com
+SUCCESS | rameshsundaram456@gmail.com
+SUCCESS | gokulrsa5@gmail.com
+SUCCESS | rameshsundaram456@gmail.com
+SKIPPED | gokulrsa5@gmail.com | already sent
+SUCCESS | rameshsundaram456@gmail.com
+SUCCESS | gokulrsa5@gmail.com
+SKIPPED | rameshsundaram456@gmail.com | already sent
+SKIPPED | gokulrsa5@gmail.com | already sent
+SUCCESS | rameshsundaram456@gmail.com
+SKIPPED | gokulrsa5@gmail.com | already sent
+SUCCESS | rameshsundaram456@gmail.com
+FAILED | northridge.recruiter@gmail.com | AuthenticationFailedException: 535-5.7.8 Username and Password not accepted. For more information, go to 535 5.7.8 https://support.google.com/mail/?p=BadCredentials a92af1059eb24-1c15f8c8a84sm15848331c88.11 - gsmtp
+FAILED | rameshsundharam456@gmail.com | AuthenticationFailedException: 535-5.7.8 Username and Password not accepted. For more information, go to 535 5.7.8 https://support.google.com/mail/?p=BadCredentials 5a478bee46e88-38a9a30030bsm13660469eec.9 - gsmtp
+FAILED | rameshsundharam456@gmail.com | AuthenticationFailedException: 535-5.7.8 Username and Password not accepted. For more information, go to 535 5.7.8 https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-3b9b08d8900sm5882202a91.11 - gsmtp
+SUCCESS | rameshsundharam456@gmail.com
+SUCCESS | harinisivakumar2002@gmail.com
+SKIPPED | harinisivakumar2002@gmail.com | already sent
+SKIPPED | rameshsundharam456@gmail.com | already sent
+SUCCESS | priya@infosys.com
+SUCCESS | saranya@gmail.com
+SUCCESS | harinisivakumars2002@gmail.com
